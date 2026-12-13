@@ -49,6 +49,7 @@ class SpaceObserver {
         var allSpaces = [Space]()
         var updatedDict = [String: SpaceNameInfo]()
 
+        var displayNumber = 0
         for display in displays {
             guard let parsedDisplay = parseDisplay(display) else {
                 continue
@@ -61,8 +62,10 @@ class SpaceObserver {
                 return
             }
 
+            displayNumber += 1
             let builtSpaces = appendSpaces(
                 for: parsedDisplay,
+                displayNumber: displayNumber,
                 savedSpaceNames: savedSpaceNames,
                 startIndex: spacesIndex)
             allSpaces.append(contentsOf: builtSpaces.spaces)
@@ -88,6 +91,7 @@ class SpaceObserver {
 
     private func appendSpaces(
         for display: DisplayInfo,
+        displayNumber: Int,
         savedSpaceNames: [String: SpaceNameInfo],
         startIndex: Int
     ) -> SpaceBuildResult {
@@ -124,7 +128,12 @@ class SpaceObserver {
                 isCurrentSpace: isCurrentSpace,
                 isFullScreen: isFullScreen)
 
-            updatedNames[spaceID] = SpaceNameInfo(spaceNum: spaceNumber, spaceName: space.spaceName)
+            updatedNames[spaceID] = SpaceNameInfo(
+                spaceNum: spaceNumber,
+                spaceName: space.spaceName,
+                displayNum: displayNumber,
+                desktopNum: desktopNumber,
+                isCurrent: isCurrentSpace)
             spaces.append(space)
             spacesIndex += 1
         }

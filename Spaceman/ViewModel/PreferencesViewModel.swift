@@ -51,6 +51,22 @@ class PreferencesViewModel: ObservableObject {
         }
     }
 
+    /// "Display 2 · Desktop 1 ●" with several displays, "Desktop 3" with one;
+    /// the dot marks the desktop that is active on its display.
+    func label(for index: Int) -> String {
+        let info = sortedSpaceNamesDict[index].value
+        let displayCount = Set(sortedSpaceNamesDict.compactMap { $0.value.displayNum }).count
+        let desktop = info.desktopNum.map { "Desktop \($0)" } ?? "Full screen"
+        var text = desktop
+        if displayCount > 1, let display = info.displayNum {
+            text = "Display \(display) · \(desktop)"
+        }
+        if info.displayNum == nil {
+            text = String(info.spaceNum)
+        }
+        return info.isCurrent == true ? text + " ●" : text
+    }
+
     func loadSelectedName() {
         guard sortedSpaceNamesDict.indices.contains(selectedSpace) else {
             spaceName = ""
@@ -65,8 +81,13 @@ class PreferencesViewModel: ObservableObject {
             return
         }
         let key = sortedSpaceNamesDict[selectedSpace].key
-        let spaceNum = sortedSpaceNamesDict[selectedSpace].value.spaceNum
-        spaceNamesDict[key] = SpaceNameInfo(spaceNum: spaceNum, spaceName: spaceName.isEmpty ? "N/A" : spaceName)
+        let old = sortedSpaceNamesDict[selectedSpace].value
+        spaceNamesDict[key] = SpaceNameInfo(
+            spaceNum: old.spaceNum,
+            spaceName: spaceName.isEmpty ? "N/A" : spaceName,
+            displayNum: old.displayNum,
+            desktopNum: old.desktopNum,
+            isCurrent: old.isCurrent)
     }
 
     func startTimer() {
