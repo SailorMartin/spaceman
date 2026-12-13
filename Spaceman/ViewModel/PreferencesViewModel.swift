@@ -10,7 +10,9 @@ import SwiftUI
 
 class PreferencesViewModel: ObservableObject {
     @AppStorage("autoRefreshSpaces") private var autoRefreshSpaces = false
-    @Published var selectedSpace = 0
+    @Published var selectedSpace = 0 {
+        didSet { loadSelectedName() }
+    }
     @Published var spaceName = ""
     var spaceNamesDict: [String: SpaceNameInfo] = [:]
     var sortedSpaceNamesDict: [Dictionary<String, SpaceNameInfo>.Element] = []
@@ -27,7 +29,6 @@ class PreferencesViewModel: ObservableObject {
             return
         }
 
-        self.selectedSpace = 0
         guard let decoded = try? PropertyListDecoder().decode([String: SpaceNameInfo].self, from: data) else {
             return
         }
@@ -37,10 +38,32 @@ class PreferencesViewModel: ObservableObject {
             return first.value.spaceNum < second.value.spaceNum
         }
 
+        let previousKey = sortedSpaceNamesDict.indices.contains(selectedSpace)
+            ? sortedSpaceNamesDict[selectedSpace].key : nil
         sortedSpaceNamesDict = sorted
+
+        // Keep the chosen space selected and show its saved name.
+        let index = sortedSpaceNamesDict.firstIndex { $0.key == previousKey } ?? 0
+        if selectedSpace == index {
+            loadSelectedName()
+        } else {
+            selectedSpace = index
+        }
+    }
+
+    func loadSelectedName() {
+        guard sortedSpaceNamesDict.indices.contains(selectedSpace) else {
+            spaceName = ""
+            return
+        }
+        let name = sortedSpaceNamesDict[selectedSpace].value.spaceName
+        spaceName = name == "N/A" ? "" : name
     }
 
     func updateSpace() {
+        guard sortedSpaceNamesDict.indices.contains(selectedSpace) else {
+            return
+        }
         let key = sortedSpaceNamesDict[selectedSpace].key
         let spaceNum = sortedSpaceNamesDict[selectedSpace].value.spaceNum
         spaceNamesDict[key] = SpaceNameInfo(spaceNum: spaceNum, spaceName: spaceName.isEmpty ? "N/A" : spaceName)
