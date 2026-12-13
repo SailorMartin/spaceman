@@ -40,11 +40,15 @@ extension AppDelegate: SpaceObserverDelegate {
         statusBar.updateStatusBar(withIcon: icon)
     }
 
-    /// "3 · Recht" for the active space; one entry per display, separated by a wide gap.
+    /// "2 · Recht" for the active space of each display, numbered per display
+    /// (desktops only; a full-screen app shows its name without a number).
     private func currentSpaceTitle(for spaces: [Space]) -> String {
         spaces.filter { $0.isCurrentSpace }.map { space in
             let name = space.spaceName == "N/A" ? "" : space.spaceName
-            return name.isEmpty ? "\(space.spaceNumber)" : "\(space.spaceNumber) · \(name)"
+            guard let number = space.desktopNumber else {
+                return name
+            }
+            return name.isEmpty ? "\(number)" : "\(number) · \(name)"
         }.joined(separator: "     ")
     }
 }
