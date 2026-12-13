@@ -12,3 +12,6 @@ DerivedData/
 
 # SwiftPM local metadata
 .swiftpm/
+
+# Local build output (ignored by Spotlight)
+build.noindex/
