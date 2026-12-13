@@ -132,7 +132,8 @@ struct PreferencesView: View {
                     .fontWeight(.semibold)
 //                Toggle("Use single icon indicator", isOn: .constant(false)) // TODO: Implement this
                 spacesStylePicker
-                spaceNameEditor.disabled(selectedStyle != SpacemanStyle.text.rawValue ? true : false)
+                spaceNameEditor.disabled(selectedStyle != SpacemanStyle.text.rawValue
+                    && selectedStyle != SpacemanStyle.currentName.rawValue)
             }
             .padding()
 
@@ -156,6 +157,7 @@ struct PreferencesView: View {
             Text("Rectangles with numbers").tag(SpacemanStyle.numbersAndRects.rawValue)
             Text("Rectangles with desktop numbers").tag(SpacemanStyle.desktopNumbersAndRects.rawValue)
             Text("Named spaces").tag(SpacemanStyle.text.rawValue)
+            Text("Current space: number and name").tag(SpacemanStyle.currentName.rawValue)
         }
         .onChange(of: selectedStyle) {
             NotificationCenter.default.post(name: NSNotification.Name(rawValue: "ButtonPressed"), object: nil)
@@ -171,10 +173,13 @@ struct PreferencesView: View {
                 }
             }
             TextField(
-                "Name (max 3 char.)",
+                "Name",
                 text: Binding(
                     get: {prefsVM.spaceName},
-                    set: {prefsVM.spaceName = $0.prefix(3).trimmingCharacters(in: .whitespacesAndNewlines)}),
+                    set: {
+                        let limit = selectedStyle == SpacemanStyle.currentName.rawValue ? 30 : 3
+                        prefsVM.spaceName = String($0.prefix(limit)).trimmingCharacters(in: .whitespacesAndNewlines)
+                    }),
                 onCommit: updateName)
 
             Button("Update name") {

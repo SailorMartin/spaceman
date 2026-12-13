@@ -64,7 +64,15 @@ final class StatusBar: NSObject, SPUStandardUserDriverDelegate {
 
     func updateStatusBar(withIcon icon: NSImage) {
         if let statusBarButton = statusBarItem.button {
+            statusBarButton.title = ""
             statusBarButton.image = icon
+        }
+    }
+
+    func updateStatusBar(withTitle title: String) {
+        if let statusBarButton = statusBarItem.button {
+            statusBarButton.image = nil
+            statusBarButton.title = title
         }
     }
 
